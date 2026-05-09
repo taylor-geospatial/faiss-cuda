@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Taylor Geospatial
+# Originally derived from faiss-gpu-wheels (Copyright (c) 2024 Di-Is, MIT)
+[build-system]
+requires = ["scikit-build-core", "swig", "numpy>=2,<3"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "faiss-cuda"
+version = "1.14.1.post0"
+dependencies = [
+    "numpy>=2,<3",
+    "packaging",
+    "nvidia-cuda-runtime-cu13>=13.0",
+    "nvidia-cublas-cu13>=13.0",
+]
+requires-python = ">=3.12,<3.14"
+authors = [{ name = "Taylor Geospatial", email = "support@taylorgeospatial.org" }]
+description = "GPU-enabled FAISS wheels (CUDA 13, Taylor Geospatial)."
+readme = "../../README.md"
+keywords = ["faiss", "similarity-search", "nearest-neighbors", "cuda", "gpu"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Environment :: GPU :: NVIDIA CUDA :: 13",
+]
+
+[project.license]
+file = "../../LICENSE"
+
+[project.urls]
+Homepage = "https://github.com/taylorgeospatial/faiss-cuda"
+Source = "https://github.com/taylorgeospatial/faiss-cuda"
+Issues = "https://github.com/taylorgeospatial/faiss-cuda/issues"
+
+[project.optional-dependencies]
+fix-cuda = [
+    "nvidia-cuda-runtime-cu13==13.0.*",
+    "nvidia-cublas-cu13==13.0.*",
+]
+
+[tool.scikit-build.cmake]
+source-dir = "../../"
+
+[tool.scikit-build.cmake.define]
+FAISS_ENABLE_GPU = "ON"
+FAISS_ENABLE_CUVS = "OFF"
+FAISS_ENABLE_RAFT = "OFF"
+FAISS_ENABLE_ROCM = "OFF"
+
+[tool.scikit-build.cmake.define.FAISS_OPT_LEVEL]
+env = "FAISS_OPT_LEVEL"
+
+[tool.scikit-build.wheel]
+exclude = ["*.cxx"]

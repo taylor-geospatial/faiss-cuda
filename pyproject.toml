@@ -1,0 +1,14 @@
+# Repo-root config (not a buildable package; per-variant projects live in variant/).
+# Each variant/<cuXX>/ directory is its own scikit-build-core project.
+
+[tool.ruff]
+line-length = 99
+target-version = "py312"
+exclude = ["faiss"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "N", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+docstring-code-format = true
