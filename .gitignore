@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+wheelhouse/
+wheelhouse-raw/
+logs/
+.cache/
+.venv/
+.ruff_cache/

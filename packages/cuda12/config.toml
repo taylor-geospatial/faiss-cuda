@@ -1,0 +1,10 @@
+[cuda]
+version = "12.8.0"
+target-archs = "75-real;80-real;86-real;89-real;90-real"
+
+[python]
+preload-library = [
+    { "group" = "cuda", "package" = "nvidia-cuda-runtime-cu12", "library" = "libcudart.so.12" },
+    { "group" = "cuda", "package" = "nvidia-cublas-cu12", "library" = "libcublas.so.12" },
+    { "group" = "cuda", "package" = "nvidia-cublas-cu12", "library" = "libcublasLt.so.12" },
+]
