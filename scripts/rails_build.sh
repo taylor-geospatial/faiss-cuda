@@ -188,9 +188,14 @@ build_one() {
     # Pin variant dir name so the inner cmake doesn't try to re-detect CUDA.
     export FAISS_CUDA_PKG="$pkg"
     export CUDAToolkit_ROOT="$cuda_home"
-    rm -f "$REPO_DIR/wheelhouse-raw"/*.whl 2>/dev/null || true
+    # Per-(pkg,py) raw wheel staging dir so concurrent jobs (different py
+    # versions on different nodes) don't clobber each other's wheel before
+    # auditwheel sees it.
+    local raw_dir="$REPO_DIR/wheelhouse-raw/${pkg}-${pytag}"
+    rm -rf "$raw_dir"
+    mkdir -p "$raw_dir"
     pushd "$REPO_DIR/packages/${pkg}" >/dev/null
-    python -m build --wheel --outdir "$REPO_DIR/wheelhouse-raw"
+    python -m build --wheel --outdir "$raw_dir"
     popd >/dev/null
 
     echo "==> auditwheel repair → manylinux_2_34"
@@ -203,7 +208,7 @@ build_one() {
         --exclude "$cudart_lib" \
         --exclude "$cublas_lib" \
         --exclude "$cublaslt_lib" \
-        "$REPO_DIR/wheelhouse-raw"/*.whl
+        "$raw_dir"/*.whl
 
     deactivate
     echo "==> $pkg done"
