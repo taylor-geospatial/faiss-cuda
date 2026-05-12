@@ -69,12 +69,23 @@ resolve_cuda_home() {
     fi
 
     # 2. RAILS-specific spack paths (preferred — older, faiss-compatible toolkits).
+    #    v1 has cuda 12.2.x; v1.1 has cuda 12.8.x and 13.0.x.
     local candidate
-    for candidate in /sw/spack/v1/apps/cuda/12.2.*/bin/nvcc; do
-        if [ "$desired_major" = 12 ] && [ -x "$candidate" ]; then
-            echo "$(dirname "$(dirname "$candidate")")"
-            return 0
-        fi
+    local spack_globs=(
+        "/sw/spack/v1.1/apps/cuda/${desired_major}.*"
+        "/sw/spack/v1/apps/cuda/${desired_major}.*"
+    )
+    local root
+    for root in "${spack_globs[@]}"; do
+        for candidate in $root; do
+            if [ -x "$candidate/bin/nvcc" ]; then
+                local v; v=$("$candidate/bin/nvcc" --version | grep -oE 'release [0-9]+' | head -1 | awk '{print $2}')
+                if [ "$v" = "$desired_major" ]; then
+                    echo "$candidate"
+                    return 0
+                fi
+            fi
+        done
     done
 
     # 3. Generic /usr/local fallback (only matching major, not minor).

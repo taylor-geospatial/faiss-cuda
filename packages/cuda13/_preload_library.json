@@ -2,17 +2,17 @@
     "preload-library": [
         {
             "group": "cuda",
-            "package": "nvidia-cuda-runtime-cu13",
+            "package": "nvidia-cuda-runtime",
             "library": "libcudart.so.13"
         },
         {
             "group": "cuda",
-            "package": "nvidia-cublas-cu13",
+            "package": "nvidia-cublas",
             "library": "libcublas.so.13"
         },
         {
             "group": "cuda",
-            "package": "nvidia-cublas-cu13",
+            "package": "nvidia-cublas",
             "library": "libcublasLt.so.13"
         }
     ]

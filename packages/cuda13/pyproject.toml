@@ -10,8 +10,8 @@ version = "1.14.1.post1"
 dependencies = [
     "numpy>=2,<3",
     "packaging",
-    "nvidia-cuda-runtime-cu13>=13.0",
-    "nvidia-cublas-cu13>=13.0",
+    "nvidia-cuda-runtime>=13.0,<14",
+    "nvidia-cublas>=13.0,<14",
 ]
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "Taylor Geospatial", email = "support@taylorgeospatial.org" }]
@@ -46,8 +46,8 @@ Issues = "https://github.com/taylorgeospatial/faiss-cuda/issues"
 
 [project.optional-dependencies]
 fix-cuda = [
-    "nvidia-cuda-runtime-cu13==13.0.*",
-    "nvidia-cublas-cu13==13.0.*",
+    "nvidia-cuda-runtime==13.*",
+    "nvidia-cublas==13.*",
 ]
 
 [tool.scikit-build.cmake]

@@ -9,8 +9,9 @@ pip install faiss-cuda-cu128    # CUDA 12.8 (driver R570+)
 ```
 
 No system CUDA toolkit required. The CUDA runtime libraries are pulled from PyPI
-at install time (`nvidia-cuda-runtime-cu13`, `nvidia-cublas-cu13` for the default
-package; `*-cu12` for `faiss-cuda-cu128`) and preloaded by a small loader shipped
+at install time (`nvidia-cuda-runtime`, `nvidia-cublas` for the default CUDA 13
+package — NVIDIA dropped the `-cuXX` suffix at CUDA 13; `*-cu12` for
+`faiss-cuda-cu128`) and preloaded by a small loader shipped
 in the wheel. Your only host prerequisite is a recent NVIDIA driver.
 
 ## What's in the wheel
