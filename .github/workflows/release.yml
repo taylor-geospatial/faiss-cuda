@@ -48,13 +48,17 @@ jobs:
           ls -lh dist/
 
       - name: Publish to PyPI (OIDC trusted publishing)
-        # Re-runs are idempotent: previously-published wheels are skipped,
-        # newly-added wheels (e.g. additional Python tags on the same version)
-        # get published.
+        # `uv publish --check-url` already skips files that exist on PyPI, so
+        # re-runs of this workflow stay idempotent. We deliberately do NOT
+        # swallow non-zero exit codes — real failures (size-limit rejection,
+        # bad credentials, network) must fail the workflow, not surface as a
+        # "skipped" warning.
         run: |
+          set -euo pipefail
           for whl in dist/*.whl; do
-            uv publish --trusted-publishing always --check-url https://pypi.org/simple "$whl" || \
-              echo "::warning::Skipped (likely already published): $whl"
+            echo "::group::Publishing $(basename "$whl")"
+            uv publish --trusted-publishing always --check-url https://pypi.org/simple "$whl"
+            echo "::endgroup::"
           done
 
       - name: Summary
