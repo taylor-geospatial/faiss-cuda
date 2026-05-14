@@ -118,7 +118,7 @@ build_one() {
             cublaslt_lib="libcublasLt.so.12"
             ;;
         cuda13)
-            cuda_archs="75-real;80-real;86-real;89-real;90-real;100-real"
+            cuda_archs="80-real;86-real;89-real;90-real;100-real"
             cudart_lib="libcudart.so.13"
             cublas_lib="libcublas.so.13"
             cublaslt_lib="libcublasLt.so.13"
