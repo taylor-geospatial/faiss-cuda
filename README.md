@@ -17,12 +17,14 @@ in the wheel. Your only host prerequisite is a recent NVIDIA driver.
 ## What's in the wheel
 
 - `faiss` Python package, GPU-enabled, built against FAISS upstream **v1.14.1**.
-- Default (`faiss-cuda`, CUDA 13) built for arch `75;80;86;89;90;100` —
-  T4 (incl. Colab Free), A100, A10/A30, RTX-40, H100/H200, Blackwell B100/B200.
+- Default (`faiss-cuda`, CUDA 13) built for arch `80;86;89;90;100` —
+  A100, A10/A30, RTX-40, H100/H200, Blackwell B100/B200.
 - `faiss-cuda-cu128` (CUDA 12.8) built for `75;80;86;89;90` (Blackwell needs cu13).
-- `manylinux2014_x86_64`, CPython 3.12 and 3.13.
+- `manylinux_2_28_x86_64`, CPython 3.11–3.14. libstdc++ is statically linked so
+  no GCC 11+ runtime is required on the host — works on RHEL 8 / glibc 2.28 out of
+  the box.
 - CUDA libs (`libcudart`, `libcublas`, `libcublasLt`) are *excluded* from the
-  wheel — they install transitively from PyPI as `nvidia-*-cu12` packages, which
+  wheel — they install transitively from PyPI as `nvidia-*` packages, which
   keeps the wheel small and avoids ABI clashes if you also have PyTorch installed.
 
 ## Verify
@@ -42,7 +44,7 @@ print("GPU OK", I.shape)
 
 | Package             | CUDA | Driver | sm archs                  |
 |---------------------|------|--------|---------------------------|
-| `faiss-cuda`        | 13.0 | R580+  | 75, 80, 86, 89, 90, 100   |
+| `faiss-cuda`        | 13.0 | R580+  | 80, 86, 89, 90, 100       |
 | `faiss-cuda-cu128`  | 12.8 | R570+  | 75, 80, 86, 89, 90        |
 
 To pin the runtime CUDA libs to the same minor as the build (reproducibility):

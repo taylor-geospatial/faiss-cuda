@@ -165,6 +165,9 @@ build_one() {
     apply_faiss_patch
 
     echo "==> Building C++ faiss for $pkg (archs: $cuda_archs, jobs: $NJOB)"
+    # -static-libstdc++ / -static-libgcc bake the C++ runtime into libfaiss.so
+    # so the wheel has no external libstdc++ dependency and can be tagged
+    # manylinux_2_28 even though it was compiled with GCC 11.
     cmake -S "$REPO_DIR/faiss" -B "$build_dir" \
         -DFAISS_OPT_LEVEL=generic \
         -DFAISS_ENABLE_GPU=ON \
@@ -178,7 +181,8 @@ build_one() {
         -DCMAKE_CUDA_ARCHITECTURES="$cuda_archs" \
         -DCMAKE_CUDA_FLAGS="--threads 0" \
         -DCMAKE_INSTALL_PREFIX="$install_prefix" \
-        -DCUDAToolkit_ROOT="$cuda_home"
+        -DCUDAToolkit_ROOT="$cuda_home" \
+        -DCMAKE_SHARED_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
     cmake --build "$build_dir" -j "$NJOB"
     cmake --install "$build_dir"
     command -v ccache >/dev/null 2>&1 && ccache --show-stats || true
@@ -188,6 +192,9 @@ build_one() {
     # Pin variant dir name so the inner cmake doesn't try to re-detect CUDA.
     export FAISS_CUDA_PKG="$pkg"
     export CUDAToolkit_ROOT="$cuda_home"
+    # Statically link C++ runtime in the SWIG extension too so the manylinux_2_28
+    # tag holds end-to-end.
+    export LDFLAGS="-static-libstdc++ -static-libgcc"
     # Per-(pkg,py) raw wheel staging dir so concurrent jobs (different py
     # versions on different nodes) don't clobber each other's wheel before
     # auditwheel sees it.
@@ -198,12 +205,12 @@ build_one() {
     python -m build --wheel --outdir "$raw_dir"
     popd >/dev/null
 
-    echo "==> auditwheel repair → manylinux_2_34"
+    echo "==> auditwheel repair → manylinux_2_28"
     # auditwheel walks the wheel's .so DT_NEEDED list and needs libfaiss.so on
     # the linker search path (we just installed it to user-prefix).
     export LD_LIBRARY_PATH="${install_prefix}/lib64:${install_prefix}/lib:${LD_LIBRARY_PATH:-}"
     auditwheel repair \
-        --plat manylinux_2_34_x86_64 \
+        --plat manylinux_2_28_x86_64 \
         -w "$REPO_DIR/wheelhouse" \
         --exclude "$cudart_lib" \
         --exclude "$cublas_lib" \
