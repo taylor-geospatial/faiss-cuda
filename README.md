@@ -45,7 +45,7 @@ print("GPU OK", I.shape)
 | Package             | CUDA | Driver | sm archs                  |
 |---------------------|------|--------|---------------------------|
 | `faiss-cuda`        | 13.0 | R580+  | 80, 86, 89, 90, 100       |
-| `faiss-cuda-cu128`  | 12.8 | R570+  | 75, 80, 86, 89, 90        |
+| `faiss-cuda-cu128`  | 12.8 | R570+  | 80, 86, 89, 90            |
 
 To pin the runtime CUDA libs to the same minor as the build (reproducibility):
 

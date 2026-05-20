@@ -112,7 +112,7 @@ build_one() {
 
     case "$pkg" in
         cuda12)
-            cuda_archs="75-real;80-real;86-real;89-real;90-real"
+            cuda_archs="80-real;86-real;89-real;90-real"
             cudart_lib="libcudart.so.12"
             cublas_lib="libcublas.so.12"
             cublaslt_lib="libcublasLt.so.12"
