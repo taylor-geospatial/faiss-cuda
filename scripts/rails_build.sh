@@ -102,8 +102,11 @@ resolve_cuda_home() {
 }
 
 apply_faiss_patch() {
-    git -C "$REPO_DIR/faiss" reset --hard HEAD >/dev/null
-    git -C "$REPO_DIR" apply "$REPO_DIR/patches/disable-faiss-example-module.patch"
+    (
+        flock -w 120 9 || { echo "ERROR: could not acquire patch lock" >&2; exit 1; }
+        git -C "$REPO_DIR/faiss" reset --hard HEAD >/dev/null
+        git -C "$REPO_DIR" apply "$REPO_DIR/patches/disable-faiss-example-module.patch"
+    ) 9>"$HOME/.faiss-patch.lock"
 }
 
 build_one() {
