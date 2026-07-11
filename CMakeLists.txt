@@ -21,8 +21,11 @@ configure_file(faiss/faiss/python/gpu_wrappers.py ${SKBUILD_PLATLIB_DIR}/faiss/g
 configure_file(faiss/faiss/python/extra_wrappers.py ${SKBUILD_PLATLIB_DIR}/faiss/extra_wrappers.py COPYONLY)
 configure_file(faiss/faiss/python/array_conversions.py ${SKBUILD_PLATLIB_DIR}/faiss/array_conversions.py COPYONLY)
 file(COPY faiss/contrib DESTINATION ${SKBUILD_PLATLIB_DIR}/faiss/)
-configure_file(faiss/faiss/python/loader.py ${SKBUILD_PLATLIB_DIR}/faiss/_loader.py COPYONLY)
-configure_file(runtime/cuda_preload.py ${SKBUILD_PLATLIB_DIR}/faiss/loader.py COPYONLY)
+# Upstream v1.14.3+ installs its own loader.py via install(FILES) which runs
+# after configure-time copies. Declare our overrides as install rules after
+# add_subdirectory so they execute later and win.
+install(FILES faiss/faiss/python/loader.py DESTINATION faiss RENAME _loader.py)
+install(FILES runtime/cuda_preload.py DESTINATION faiss RENAME loader.py)
 
 # FAISS_CUDA_PKG selects which packages/<dir>/_preload_library.json gets baked
 # into the wheel. Allow an env-var override; otherwise derive from the detected
