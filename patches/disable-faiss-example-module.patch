@@ -2,18 +2,21 @@ Drop the faiss_example_external_module SWIG target from upstream FAISS.
 That target is a tutorial-only example and not part of the shipped Python
 package; building it wastes compile time and pulls in unwanted symbols.
 
+Regenerated against upstream v1.14.3.
+
 diff --git a/faiss/faiss/python/CMakeLists.txt b/faiss/faiss/python/CMakeLists.txt
+index 256678442..36950e6f7 100644
 --- a/faiss/faiss/python/CMakeLists.txt
 +++ b/faiss/faiss/python/CMakeLists.txt
-@@ -76,7 +76,6 @@
+@@ -77,7 +77,6 @@ configure_swigfaiss(swigfaiss_avx2.swig)
  configure_swigfaiss(swigfaiss_avx512.swig)
  configure_swigfaiss(swigfaiss_avx512_spr.swig)
  configure_swigfaiss(swigfaiss_sve.swig)
 -configure_swigfaiss(faiss_example_external_module.swig)
-
+ 
  if(TARGET faiss)
    # Manually add headers as extra dependencies of swigfaiss.
-@@ -92,8 +91,6 @@
+@@ -93,8 +92,6 @@ if(TARGET faiss)
        "${faiss_SOURCE_DIR}/faiss/${h}")
      list(APPEND SWIG_MODULE_swigfaiss_sve_EXTRA_DEPS
        "${faiss_SOURCE_DIR}/faiss/${h}")
@@ -22,7 +25,7 @@ diff --git a/faiss/faiss/python/CMakeLists.txt b/faiss/faiss/python/CMakeLists.t
    endforeach()
    foreach(h ${FAISS_GPU_HEADERS})
      list(APPEND SWIG_MODULE_swigfaiss_EXTRA_DEPS
-@@ -106,8 +103,6 @@
+@@ -107,8 +104,6 @@ if(TARGET faiss)
        "${faiss_SOURCE_DIR}/faiss/gpu/${h}")
      list(APPEND SWIG_MODULE_swigfaiss_sve_EXTRA_DEPS
        "${faiss_SOURCE_DIR}/faiss/gpu/${h}")
@@ -31,10 +34,10 @@ diff --git a/faiss/faiss/python/CMakeLists.txt b/faiss/faiss/python/CMakeLists.t
    endforeach()
  else()
    find_package(faiss REQUIRED)
-@@ -176,18 +171,8 @@
+@@ -177,18 +172,8 @@ if(NOT FAISS_OPT_LEVEL STREQUAL "sve")
    set_target_properties(swigfaiss_sve PROPERTIES EXCLUDE_FROM_ALL TRUE)
  endif()
-
+ 
 -set_property(SOURCE faiss_example_external_module.swig
 -  PROPERTY SWIG_MODULE_NAME faiss_example_external_module)
 -swig_add_library(faiss_example_external_module
@@ -47,47 +50,56 @@ diff --git a/faiss/faiss/python/CMakeLists.txt b/faiss/faiss/python/CMakeLists.t
  if(AIX)
    set_target_properties(swigfaiss PROPERTIES SUFFIX .a)
 -  set_target_properties(faiss_example_external_module PROPERTIES SUFFIX .a)
- elseif(NOT WIN32)
-   # NOTE: Python does not recognize the dylib extension.
-   set_target_properties(swigfaiss PROPERTIES SUFFIX .so)
-@@ -195,7 +180,6 @@
-   set_target_properties(swigfaiss_avx512 PROPERTIES SUFFIX .so)
-   set_target_properties(swigfaiss_avx512_spr PROPERTIES SUFFIX .so)
-   set_target_properties(swigfaiss_sve PROPERTIES SUFFIX .so)
--  set_target_properties(faiss_example_external_module PROPERTIES SUFFIX .so)
- else()
+ elseif(WIN32)
    # we need bigobj for the swig wrapper
    target_compile_options(swigfaiss PRIVATE /bigobj)
-@@ -203,7 +187,6 @@
+@@ -196,7 +181,6 @@ elseif(WIN32)
    target_compile_options(swigfaiss_avx512 PRIVATE /bigobj)
    target_compile_options(swigfaiss_avx512_spr PRIVATE /bigobj)
    target_compile_options(swigfaiss_sve PRIVATE /bigobj)
 -  target_compile_options(faiss_example_external_module PRIVATE /bigobj)
+ elseif(NOT SKBUILD_SABI_VERSION)
+   # NOTE: Python does not recognize the dylib extension.
+   # When building abi3, the suffix is set to .abi3.so below.
+@@ -205,7 +189,6 @@ elseif(NOT SKBUILD_SABI_VERSION)
+   set_target_properties(swigfaiss_avx512 PROPERTIES SUFFIX .so)
+   set_target_properties(swigfaiss_avx512_spr PROPERTIES SUFFIX .so)
+   set_target_properties(swigfaiss_sve PROPERTIES SUFFIX .so)
+-  set_target_properties(faiss_example_external_module PROPERTIES SUFFIX .so)
  endif()
-
+ 
  if(FAISS_ENABLE_SVS)
-@@ -212,7 +195,6 @@
+@@ -214,7 +197,6 @@ if(FAISS_ENABLE_SVS)
    target_compile_definitions(swigfaiss_avx512 PRIVATE FAISS_ENABLE_SVS FAISS_SVS_RUNTIME_VERSION=${FAISS_SVS_RUNTIME_VERSION})
    target_compile_definitions(swigfaiss_avx512_spr PRIVATE FAISS_ENABLE_SVS FAISS_SVS_RUNTIME_VERSION=${FAISS_SVS_RUNTIME_VERSION})
    target_compile_definitions(swigfaiss_sve PRIVATE FAISS_ENABLE_SVS FAISS_SVS_RUNTIME_VERSION=${FAISS_SVS_RUNTIME_VERSION})
 -  target_compile_definitions(faiss_example_external_module PRIVATE FAISS_ENABLE_SVS FAISS_SVS_RUNTIME_VERSION=${FAISS_SVS_RUNTIME_VERSION})
  endif()
-
+ 
  # Enable DD support in Python bindings when building with Dynamic Dispatch
-@@ -227,7 +209,6 @@
+@@ -229,7 +211,6 @@ if(FAISS_ENABLE_GPU)
      target_link_libraries(swigfaiss_avx2 PRIVATE hip::host)
      target_link_libraries(swigfaiss_avx512 PRIVATE hip::host)
      target_link_libraries(swigfaiss_avx512_spr PRIVATE hip::host)
 -    target_link_libraries(faiss_example_external_module PRIVATE hip::host)
    else()
      find_package(CUDAToolkit REQUIRED)
-     if(FAISS_ENABLE_CUVS)
-@@ -278,14 +259,6 @@
+     if(FAISS_ENABLE_CUVS AND NOT TARGET cuvs::cuvs)
+@@ -281,7 +262,7 @@ if(SKBUILD_SABI_VERSION)
+   # 0x030A0000 = Python 3.10
+   set(FAISS_PY_LIMITED_API "0x030A0000")
+   foreach(tgt swigfaiss swigfaiss_avx2 swigfaiss_avx512
+-      swigfaiss_avx512_spr swigfaiss_sve faiss_example_external_module)
++      swigfaiss_avx512_spr swigfaiss_sve)
+     if(TARGET ${tgt})
+       target_compile_definitions(${tgt}
+         PRIVATE Py_LIMITED_API=${FAISS_PY_LIMITED_API})
+@@ -327,14 +308,6 @@ target_link_libraries(swigfaiss_sve PRIVATE
    OpenMP::OpenMP_CXX
  )
-
+ 
 -target_link_libraries(faiss_example_external_module PRIVATE
--  Python::Module
+-  ${FAISS_PYTHON_MODULE_TARGET}
 -  Python::NumPy
 -  OpenMP::OpenMP_CXX
 -  swigfaiss
@@ -97,19 +109,19 @@ diff --git a/faiss/faiss/python/CMakeLists.txt b/faiss/faiss/python/CMakeLists.t
  # Hack so that python_callbacks.h can be included as
  # `#include <faiss/python/python_callbacks.h>`.
  target_include_directories(swigfaiss PRIVATE ${PROJECT_SOURCE_DIR}/../..)
-@@ -293,7 +266,6 @@
+@@ -342,7 +315,6 @@ target_include_directories(swigfaiss_avx2 PRIVATE ${PROJECT_SOURCE_DIR}/../..)
  target_include_directories(swigfaiss_avx512 PRIVATE ${PROJECT_SOURCE_DIR}/../..)
  target_include_directories(swigfaiss_avx512_spr PRIVATE ${PROJECT_SOURCE_DIR}/../..)
  target_include_directories(swigfaiss_sve PRIVATE ${PROJECT_SOURCE_DIR}/../..)
 -target_include_directories(faiss_example_external_module PRIVATE ${PROJECT_SOURCE_DIR}/../..)
-
- find_package(Python REQUIRED
-   COMPONENTS Development.Module NumPy
-@@ -320,7 +292,6 @@
+ 
+ add_library(faiss_python_callbacks STATIC EXCLUDE_FROM_ALL
+   python_callbacks.cpp
+@@ -369,7 +341,6 @@ target_link_libraries(swigfaiss_avx2 PRIVATE faiss_python_callbacks)
  target_link_libraries(swigfaiss_avx512 PRIVATE faiss_python_callbacks)
  target_link_libraries(swigfaiss_avx512_spr PRIVATE faiss_python_callbacks)
  target_link_libraries(swigfaiss_sve PRIVATE faiss_python_callbacks)
 -target_link_libraries(faiss_example_external_module PRIVATE faiss_python_callbacks)
-
+ 
  configure_file(setup.py setup.py COPYONLY)
  configure_file(__init__.py __init__.py COPYONLY)
