@@ -5,7 +5,7 @@ requires = ["scikit-build-core", "swig", "numpy>=2,<3"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "faiss-cuda"
+name = "faiss-cuda-cu13"
 version = "1.14.3"
 dependencies = [
     "numpy>=2,<3",
@@ -15,7 +15,7 @@ dependencies = [
 ]
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "Taylor Geospatial", email = "support@taylorgeospatial.org" }]
-description = "GPU-enabled FAISS wheels (CUDA 13, Taylor Geospatial)."
+description = "GPU-enabled FAISS wheels (CUDA 13, Taylor Geospatial). Built on demand, not published to PyPI."
 readme = "../../README.md"
 keywords = ["faiss", "similarity-search", "nearest-neighbors", "cuda", "gpu"]
 classifiers = [

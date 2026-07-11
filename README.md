@@ -4,30 +4,36 @@ GPU-enabled [FAISS](https://github.com/facebookresearch/faiss) wheels published 
 PyPI, maintained by [Taylor Geospatial](https://taylorgeospatial.org).
 
 ```bash
-pip install faiss-cuda          # CUDA 13.x (default — driver R580+)
-pip install faiss-cuda-cu128    # CUDA 12.8 (driver R570+)
+pip install faiss-cuda
 ```
 
-No system CUDA toolkit required. The CUDA runtime libraries are pulled from PyPI
-at install time (`nvidia-cuda-runtime`, `nvidia-cublas` for the default CUDA 13
-package — NVIDIA dropped the `-cuXX` suffix at CUDA 13; `*-cu12` for
-`faiss-cuda-cu128`) and preloaded by a small loader shipped
-in the wheel. Your only host prerequisite is a recent NVIDIA driver.
+Built against CUDA 12.8. Your only host prerequisite is an NVIDIA driver
+(R525+). No system CUDA toolkit required — the CUDA runtime libraries install
+from PyPI (`nvidia-cuda-runtime-cu12`, `nvidia-cublas-cu12`) and are preloaded
+by a small loader shipped in the wheel.
 
 ## What's in the wheel
 
 - `faiss` Python package, GPU-enabled, built against FAISS upstream **v1.14.3**.
-- Default (`faiss-cuda`, CUDA 13) built for arch `75;80;86;89;90;100;103;120` —
-  T4/RTX-20, A100, A10/A30, RTX-40, H100/H200, B100/B200, GB300, RTX-50.
-- `faiss-cuda-cu128` (CUDA 12.8) built for `70;75;80;86;89;90;100;120` —
-  adds V100 (sm_70); CUDA 13 dropped Volta, so V100 users must use this package.
-- Both ship PTX for sm_120, so newer future GPUs work via JIT.
+- CUDA arch `70;75;80;86;89;90;100;120` — V100, T4/RTX-20, A100, A10/A30,
+  RTX-40, H100/H200, B100/B200, RTX-50 — plus PTX for sm_120 so newer GPUs
+  work via JIT.
+- Works on GPU-less machines too: the wheel contains the full CPU
+  implementation of FAISS and loading the CUDA runtime does not require a
+  driver.
 - `manylinux_2_28_x86_64`, CPython 3.11–3.14. libstdc++ is statically linked so
-  no GCC 11+ runtime is required on the host — works on RHEL 8 / glibc 2.28 out of
-  the box.
+  no GCC 11+ runtime is required on the host — works on RHEL 8 / glibc 2.28 out
+  of the box.
 - CUDA libs (`libcudart`, `libcublas`, `libcublasLt`) are *excluded* from the
   wheel — they install transitively from PyPI as `nvidia-*` packages, which
-  keeps the wheel small and avoids ABI clashes if you also have PyTorch installed.
+  keeps the wheel small and avoids ABI clashes if you also have PyTorch
+  installed.
+
+To pin the runtime CUDA libs to the same minor as the build (reproducibility):
+
+```bash
+pip install 'faiss-cuda[fix-cuda]'
+```
 
 ## Verify
 
@@ -42,33 +48,33 @@ D, I = index.search(xq, 4)
 print("GPU OK", I.shape)
 ```
 
-## Variants
+## CUDA 13
 
-| Package             | CUDA | Driver | sm archs                          |
-|---------------------|------|--------|-----------------------------------|
-| `faiss-cuda`        | 13.0 | R580+  | 75, 80, 86, 89, 90, 100, 103, 120 |
-| `faiss-cuda-cu128`  | 12.8 | R570+  | 70, 75, 80, 86, 89, 90, 100, 120  |
+A CUDA 13 variant (`packages/cuda13`, arch `75;80;86;89;90;100;103;120`) is
+maintained in this repo but not published to PyPI — CUDA 12.8 already covers
+V100 through Blackwell B200/RTX-50, and CUDA 13 dropped Volta/V100 support
+entirely. Build it from source if you need sm_103 (GB300) or a pure cu13
+dependency stack.
 
-V100 (sm_70) is only in `faiss-cuda-cu128` — CUDA 13 dropped Volta support.
+## Deprecated: faiss-cuda-cu128
 
-To pin the runtime CUDA libs to the same minor as the build (reproducibility):
-
-```bash
-pip install 'faiss-cuda[fix-cuda]'
-```
+Before 1.14.3, `faiss-cuda` shipped CUDA 13 and `faiss-cuda-cu128` carried the
+CUDA 12.8 build. `faiss-cuda` is now the CUDA 12.8 build; `faiss-cuda-cu128`
+remains on PyPI only as an empty shim depending on `faiss-cuda>=1.14.3` so old
+pins keep resolving.
 
 ## Build from source
 
-Wheels are built natively on TGI RAILS (no container). The build script
-provisions CUDA toolkit via pip (`nvidia-cuda-nvcc-cuXX`), uses system gcc +
-openblas via modules, and runs `auditwheel repair` to certify the result as
-`manylinux_2_28_x86_64`. ccache persists builds across SLURM jobs.
+Wheels are built natively on TGI RAILS (no container). The build script uses
+the cluster CUDA toolkit and system gcc via modules, and runs
+`auditwheel repair` to certify the result as `manylinux_2_28_x86_64`. ccache
+persists builds across SLURM jobs.
 
-Prereqs on the build host: NVIDIA GPU node with CUDA driver, RHEL 8 / glibc
-2.28 baseline, gcc 11+, `uv`, `openblas-devel`.
+Prereqs on the build host: CUDA 12.8 toolkit (13.x for the cuda13 variant),
+RHEL 8 / glibc 2.28 baseline, gcc 11+, `uv`, `openblas-devel`.
 
 ```bash
-sbatch --account=<PROJECT> scripts/rails.sbatch     # builds both cuda12 and cuda13
+scripts/submit_matrix.sh --account <PROJECT>   # all (variant, python) pairs
 ls wheelhouse/
 ```
 
@@ -81,12 +87,13 @@ scripts/rails_build.sh                # both
 
 ## Releasing
 
-1. Build wheels on RAILS: `sbatch scripts/rails.sbatch` (~30 min cold, ~5 min cached).
-2. Tag and create a GitHub release, attaching every `.whl` from `wheelhouse/`:
+1. Build wheels on RAILS: `scripts/submit_matrix.sh --account <PROJECT>`.
+2. Build the cu128 shim: `python -m build --wheel packages/cu128-shim -o wheelhouse/`.
+3. Tag and create a GitHub release, attaching every `.whl` from `wheelhouse/`:
    ```bash
-   gh release create v1.14.1.post0 wheelhouse/*.whl --notes "..."
+   gh release create v1.14.3 wheelhouse/*.whl --notes "..."
    ```
-3. The `release.yml` workflow fires on `release: published`, downloads the wheel
+4. The `release.yml` workflow fires on `release: published`, downloads the wheel
    assets, and runs `uv publish` with OIDC trusted publishing into the `pypi`
    environment. Both `faiss-cuda` and `faiss-cuda-cu128` need trusted-publisher
    configs on PyPI pointing at `release.yml` + environment `pypi`.

@@ -5,7 +5,7 @@ requires = ["scikit-build-core", "swig", "numpy>=2,<3"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "faiss-cuda-cu128"
+name = "faiss-cuda"
 version = "1.14.3"
 dependencies = [
     "numpy>=2,<3",
