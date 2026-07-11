@@ -114,9 +114,9 @@ build_one() {
 
     case "$pkg" in
         cuda12)
-            # sm_70 (V100) lives here only — CUDA 13 dropped Volta. Plain "120"
-            # (SASS+PTX) gives forward-compat JIT on future arches.
-            cuda_archs="70-real;75-real;80-real;86-real;89-real;90-real;100-real;120"
+            # Lean set to fit PyPI's 125 MB limit; 75/100/120 return in a
+            # .postN once pypi/support#11444 grants 250 MB.
+            cuda_archs="70-real;80-real;86-real;89-real;90-real"
             cudart_lib="libcudart.so.12"
             cublas_lib="libcublas.so.12"
             cublaslt_lib="libcublasLt.so.12"
