@@ -15,9 +15,10 @@ by a small loader shipped in the wheel.
 ## What's in the wheel
 
 - `faiss` Python package, GPU-enabled, built against FAISS upstream **v1.14.3**.
-- CUDA arch `70;75;80;86;89;90;100;120` — V100, T4/RTX-20, A100, A10/A30,
-  RTX-40, H100/H200, B100/B200, RTX-50 — plus PTX for sm_120 so newer GPUs
-  work via JIT.
+- CUDA arch `70;80;86;89;90` — V100, A100, A10/A30/RTX-30, RTX-40, H100/H200.
+  T4 (sm_75), B100/B200 (sm_100) and RTX-50 (sm_120) return in the next
+  `.post` release once PyPI grants a larger file limit
+  ([pypi/support#11444](https://github.com/pypi/support/issues/11444)).
 - Works on GPU-less machines too: the wheel contains the full CPU
   implementation of FAISS and loading the CUDA runtime does not require a
   driver.

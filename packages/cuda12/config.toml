@@ -1,6 +1,6 @@
 [cuda]
 version = "12.8.0"
-target-archs = "70-real;75-real;80-real;86-real;89-real;90-real;100-real;120"
+target-archs = "70-real;80-real;86-real;89-real;90-real"
 
 [python]
 preload-library = [
