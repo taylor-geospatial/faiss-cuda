@@ -42,6 +42,10 @@ echo "==> faiss-cuda build on $(hostname)"
 echo "    variants=${VARIANTS}  python=${PY_VERSION}  njob=${NJOB}"
 echo "    cache=${CACHE_ROOT}"
 
-git submodule update --init --recursive
+# Serialize submodule init across concurrent jobs to avoid .git lock races.
+(
+    flock -w 120 9 || { echo "ERROR: could not acquire submodule lock" >&2; exit 1; }
+    git submodule update --init --recursive
+) 9>"$HOME/.faiss-submodule-init.lock"
 
 bash scripts/rails_build.sh ${VARIANTS}
