@@ -6,7 +6,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "faiss-cuda-cu13"
-version = "1.14.3"
+version = "1.14.3.post0"
 dependencies = [
     "numpy>=2,<3",
     "packaging",
