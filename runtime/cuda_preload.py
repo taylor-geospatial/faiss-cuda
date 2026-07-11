@@ -36,7 +36,10 @@ def _preload() -> None:
     targets = json.loads(_CONFIG_PATH.read_text()).get("preload-library", [])
     for t in targets:
         path = _resolve_library(t["package"], t["library"])
-        ctypes.CDLL(str(path), mode=ctypes.RTLD_GLOBAL)
+        # RTLD_LOCAL: DT_NEEDED resolution finds these by soname, but their
+        # symbols stay out of the global scope so a co-loaded CUDA 13 stack
+        # (e.g. torch cu13x) can't accidentally bind our CUDA 12 symbols.
+        ctypes.CDLL(str(path), mode=ctypes.RTLD_LOCAL)
 
 
 _preload()
