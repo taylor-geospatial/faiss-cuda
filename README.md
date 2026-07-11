@@ -16,10 +16,12 @@ in the wheel. Your only host prerequisite is a recent NVIDIA driver.
 
 ## What's in the wheel
 
-- `faiss` Python package, GPU-enabled, built against FAISS upstream **v1.14.1**.
-- Default (`faiss-cuda`, CUDA 13) built for arch `80;86;89;90;100` —
-  A100, A10/A30, RTX-40, H100/H200, Blackwell B100/B200.
-- `faiss-cuda-cu128` (CUDA 12.8) built for `75;80;86;89;90` (Blackwell needs cu13).
+- `faiss` Python package, GPU-enabled, built against FAISS upstream **v1.14.3**.
+- Default (`faiss-cuda`, CUDA 13) built for arch `75;80;86;89;90;100;103;120` —
+  T4/RTX-20, A100, A10/A30, RTX-40, H100/H200, B100/B200, GB300, RTX-50.
+- `faiss-cuda-cu128` (CUDA 12.8) built for `70;75;80;86;89;90;100;120` —
+  adds V100 (sm_70); CUDA 13 dropped Volta, so V100 users must use this package.
+- Both ship PTX for sm_120, so newer future GPUs work via JIT.
 - `manylinux_2_28_x86_64`, CPython 3.11–3.14. libstdc++ is statically linked so
   no GCC 11+ runtime is required on the host — works on RHEL 8 / glibc 2.28 out of
   the box.
@@ -42,10 +44,12 @@ print("GPU OK", I.shape)
 
 ## Variants
 
-| Package             | CUDA | Driver | sm archs                  |
-|---------------------|------|--------|---------------------------|
-| `faiss-cuda`        | 13.0 | R580+  | 80, 86, 89, 90, 100       |
-| `faiss-cuda-cu128`  | 12.8 | R570+  | 80, 86, 89, 90            |
+| Package             | CUDA | Driver | sm archs                          |
+|---------------------|------|--------|-----------------------------------|
+| `faiss-cuda`        | 13.0 | R580+  | 75, 80, 86, 89, 90, 100, 103, 120 |
+| `faiss-cuda-cu128`  | 12.8 | R570+  | 70, 75, 80, 86, 89, 90, 100, 120  |
+
+V100 (sm_70) is only in `faiss-cuda-cu128` — CUDA 13 dropped Volta support.
 
 To pin the runtime CUDA libs to the same minor as the build (reproducibility):
 
@@ -89,8 +93,9 @@ scripts/rails_build.sh                # both
 
 ## Versioning
 
-Package version follows upstream FAISS: `<faiss_version>.postN` (e.g. FAISS
-1.14.1 → `1.14.1.post0`). Bump `postN` on packaging-only changes. The `faiss/`
+Package version follows upstream FAISS: `<faiss_version>` on a fresh upstream
+bump, then `<faiss_version>.postN` for packaging-only changes (e.g. FAISS
+1.14.3 → `1.14.3`, next packaging fix → `1.14.3.post0`). The `faiss/`
 git submodule is the source of truth for the upstream version.
 
 ## License

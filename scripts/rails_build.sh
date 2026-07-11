@@ -48,10 +48,9 @@ variants=("$@")
 [ ${#variants[@]} -eq 0 ] && variants=(cuda12 cuda13)
 
 resolve_cuda_home() {
-    # Pick a CUDA toolkit matching the requested package major. We deliberately
-    # avoid bleeding-edge CUDA (12.9 / 13.x system installs) because newer
-    # cuda_runtime_api.h adds APIs that upstream FAISS v1.14.1 sources don't
-    # tolerate. Prefer 12.2.x for cuda12 (proven-good baseline).
+    # Pick a CUDA toolkit matching the requested package major. cuda12 needs
+    # nvcc >= 12.8: sm_100/sm_120 targets don't exist in older toolkits, so the
+    # spack v1.1 tree (12.8.x) must win over v1 (12.2.x).
     local pkg="$1"
     local desired_major
     case "$pkg" in
@@ -115,13 +114,15 @@ build_one() {
 
     case "$pkg" in
         cuda12)
-            cuda_archs="80-real;86-real;89-real;90-real"
+            # sm_70 (V100) lives here only — CUDA 13 dropped Volta. Plain "120"
+            # (SASS+PTX) gives forward-compat JIT on future arches.
+            cuda_archs="70-real;75-real;80-real;86-real;89-real;90-real;100-real;120"
             cudart_lib="libcudart.so.12"
             cublas_lib="libcublas.so.12"
             cublaslt_lib="libcublasLt.so.12"
             ;;
         cuda13)
-            cuda_archs="80-real;86-real;89-real;90-real;100-real"
+            cuda_archs="75-real;80-real;86-real;89-real;90-real;100-real;103-real;120"
             cudart_lib="libcudart.so.13"
             cublas_lib="libcublas.so.13"
             cublaslt_lib="libcublasLt.so.13"
